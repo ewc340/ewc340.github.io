@@ -1,0 +1,141 @@
+---
+import { getCollection, render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import TableOfContents from "../../components/TableOfContents.astro";
+import { tagSlug } from "../../lib/tags";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("writing", (p) => !p.data.draft);
+  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const sections = headings.filter((h) => h.depth === 2);
+const date = post.data.date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
+const prose = (post.body ?? "").replace(/```[\s\S]*?```/g, "");
+const minutes = Math.max(1, Math.round(prose.split(/\s+/).filter(Boolean).length / 230));
+---
+<Base title={post.data.title} description={post.data.description}>
+  <div class="post-layout container">
+    <TableOfContents headings={sections} />
+    <header class="post-header">
+      <p class="label">Essay</p>
+      <h1>{post.data.title}</h1>
+      <p class="meta muted">
+        <time datetime={post.data.date.toISOString()}>{date}</time> · {minutes} min read
+      </p>
+      {post.data.tags.length > 0 && (
+        <ul class="tags" role="list" aria-label="Tags">
+          {post.data.tags.map((t) => <li><a href={`/writing?tag=${tagSlug(t)}`}>{t}</a></li>)}
+        </ul>
+      )}
+    </header>
+    <article class="post">
+      <div class="prose"><Content /></div>
+      <p class="back"><a href="/writing">← All writing</a></p>
+    </article>
+  </div>
+</Base>
+
+<script>
+  import { renderDiagrams } from "../../scripts/mermaid";
+  renderDiagrams();
+</script>
+
+<style>
+  .post-layout {
+    display: grid;
+    grid-template-columns: minmax(0, var(--container-narrow)) 15rem;
+    justify-content: center;
+    column-gap: clamp(var(--space-l), 5vw, var(--space-xl));
+    padding-block: var(--space-xl);
+  }
+  .post-layout > :global(*) {
+    grid-column: 1;
+  }
+  .post-layout > :global(.toc-rail) {
+    grid-column: 2;
+  }
+  .post-header {
+    grid-row: 1;
+    margin-bottom: var(--space-l);
+  }
+  .post {
+    grid-row: 2;
+  }
+  h1 {
+    font-size: var(--step-4);
+    margin-bottom: var(--space-xs);
+  }
+  .meta {
+    font-size: var(--step--1);
+    margin: 0;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    list-style: none;
+    padding: 0;
+    margin: var(--space-xs) 0 0;
+  }
+  .tags a {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    background: var(--color-tag-bg);
+    color: var(--color-text-secondary);
+    padding: 0.15em 0.55em;
+    border-radius: var(--radius-s);
+    text-decoration: none;
+  }
+  .tags a:hover {
+    color: var(--color-accent);
+  }
+  @media (max-width: 56rem) {
+    .post-layout {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: var(--container-narrow);
+    }
+    .post-layout > :global(*) {
+      grid-column: 1;
+    }
+    .post-header { grid-row: 1; }
+    .post-layout > :global(.toc-bar) { grid-row: 2; }
+    .post { grid-row: 3; }
+  }
+
+  .prose :global(h2) {
+    margin-top: var(--space-xl);
+    scroll-margin-top: calc(var(--header-h, 4rem) + 4rem);
+  }
+  .prose :global(pre) {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: var(--space-s);
+    overflow-x: auto;
+    font-size: var(--step--1);
+    line-height: 1.55;
+  }
+  .prose :global(pre code) { background: none; padding: 0; }
+  .prose :global(.diagram) {
+    margin: var(--space-m) 0;
+    padding: var(--space-s);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg-subtle);
+    overflow-x: auto;
+    text-align: center;
+  }
+  .prose :global(.diagram svg) {
+    max-width: 100%;
+    height: auto;
+  }
+  /* On phones, keep diagrams readable and let them scroll sideways instead of shrinking. */
+  @media (max-width: 40rem) {
+    .prose :global(.diagram svg) {
+      min-width: 34rem;
+    }
+  }
+  .back { margin-top: var(--space-xl); }
+</style>

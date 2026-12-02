@@ -1,0 +1,103 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { searchText, tagSlug } from "../lib/tags";
+interface Props {
+  posts: CollectionEntry<"writing">[];
+  /** Add the data the Writing page's search and tag filters use. */
+  searchable?: boolean;
+}
+const { posts, searchable = false } = Astro.props;
+const fmt = (d: Date) => d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
+---
+<ul class="posts" role="list">
+  {posts.map((p) => (
+    <li
+      data-post
+      data-tags={searchable ? p.data.tags.map(tagSlug).join(" ") : undefined}
+      data-search={searchable
+        ? [p.data.title, p.data.description, ...p.data.tags].join(" ").toLowerCase() + " " + searchText(p.body)
+        : undefined}
+    >
+      <div class="body">
+        <a href={`/writing/${p.id}`}>
+          <span class="title">{p.data.title}</span>
+          <span class="desc">{p.data.description}</span>
+        </a>
+        {p.data.tags.length > 0 && (
+          <ul class="tags" role="list" aria-label="Tags">
+            {p.data.tags.map((t) => (
+              <li><a href={`/writing?tag=${tagSlug(t)}`} data-tag-link={tagSlug(t)}>{t}</a></li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <time datetime={p.data.date.toISOString()}>{fmt(p.data.date)}</time>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .posts {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .posts > li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-m);
+    padding-block: var(--space-s);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .posts > li[hidden] {
+    display: none;
+  }
+  .body {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+  .body > a {
+    text-decoration: none;
+    display: grid;
+    gap: var(--space-3xs);
+  }
+  .title {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    color: var(--color-text);
+  }
+  .body > a:hover .title {
+    color: var(--color-accent);
+  }
+  .desc {
+    color: var(--color-text-secondary);
+    font-size: var(--step--1);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .tags a {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    background: var(--color-tag-bg);
+    color: var(--color-text-secondary);
+    padding: 0.15em 0.55em;
+    border-radius: var(--radius-s);
+    text-decoration: none;
+  }
+  .tags a:hover {
+    color: var(--color-accent);
+  }
+  time {
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+</style>

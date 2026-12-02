@@ -1,0 +1,149 @@
+---
+import Base from "../layouts/Base.astro";
+import Experience from "../components/Experience.astro";
+import { EDUCATION, SKILLS } from "../data/experience";
+import { SITE } from "../site.config";
+
+const directions = [
+  {
+    title: "Primary direction",
+    body: "Agent infrastructure, runtime, and platform engineering, or backend and distributed-systems work on AI products. I want to own the execution layer, not just the prompt or the UI integration.",
+  },
+  {
+    title: "Adjacent",
+    body: "AI reliability, evaluation, observability, and security, especially where agent behavior meets production safeguards.",
+  },
+  {
+    title: "Longer term",
+    body: "Inference and model-serving infrastructure, if deeper work on performance, GPUs, and scheduling turns out to be the most compelling problem.",
+  },
+];
+---
+<Base title="About">
+  <section class="container container--narrow page">
+    <p class="label">About</p>
+    <h1>About me</h1>
+    <div class="prose intro">
+      <p>
+        I'm a {SITE.role} at {SITE.company}, working on the Bubble AI agent, where
+        distributed systems, AI application architecture, and production infrastructure
+        meet. My career has gone from fintech infrastructure at Passfolio, to security data
+        platforms and AI assistants at Balbix, to agentic workflow orchestration at Safe
+        Security, and now to agents that build software and verify their own changes.
+      </p>
+      <p>
+        My goal isn't to learn one more agent framework or build an impressive demo. It's
+        to turn what models can do into software that does useful work in production:
+        reliable when components fail, secure by default, observable enough to debug, able
+        to scale, and economical enough to keep running.
+      </p>
+    </div>
+
+    <h2>Where I'm headed</h2>
+    <dl class="directions">
+      {directions.map((d) => (
+        <div>
+          <dt>{d.title}</dt>
+          <dd>{d.body}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="container container--narrow" id="experience">
+    <h2>Experience</h2>
+    <Experience detailed />
+  </section>
+
+  <section class="container container--narrow split">
+    <div>
+      <h2>Education</h2>
+      <ul class="edu" role="list">
+        {EDUCATION.map((e) => (
+          <li>
+            <p class="school">{e.school}</p>
+            <p>{e.degree}</p>
+            {e.detail && <p class="muted">{e.detail}</p>}
+            <p class="muted">{e.years}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div>
+      <h2>Toolbox</h2>
+      <dl class="skills">
+        {Object.entries(SKILLS).map(([k, v]) => (
+          <div>
+            <dt>{k}</dt>
+            <dd>{v.join(" · ")}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="container container--narrow contact">
+    <h2>Get in touch</h2>
+    <p>
+      I'm always happy to talk about agent infrastructure, reliability, or production AI
+      systems. Reach me by <a href={`mailto:${SITE.email}`}>email</a> or on
+      <a href={SITE.links.linkedin} target="_blank" rel="noopener">LinkedIn</a>.
+    </p>
+  </section>
+</Base>
+
+<style>
+  .page { padding-top: var(--space-xl); }
+  h1 { font-size: var(--step-4); }
+  section { scroll-margin-top: 5rem; }
+  section + section { padding-top: var(--space-xl); }
+  .intro p {
+    font-size: var(--step-1);
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+  }
+  .directions {
+    display: grid;
+    gap: var(--space-s);
+    margin: 0;
+  }
+  .directions div {
+    border-left: 2px solid var(--color-accent);
+    padding-left: var(--space-s);
+  }
+  .directions dt {
+    font-weight: 600;
+  }
+  .directions dd {
+    margin: var(--space-3xs) 0 0;
+    color: var(--color-text-secondary);
+  }
+  .split {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-l);
+  }
+  .edu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--space-m);
+  }
+  .edu p { margin: 0; }
+  .school { font-weight: 600; }
+  .edu .muted { font-size: var(--step--1); }
+  .skills { margin: 0; display: grid; gap: var(--space-s); }
+  .skills dt {
+    font-size: var(--step--1);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-label);
+    color: var(--color-text-muted);
+  }
+  .skills dd {
+    margin: var(--space-3xs) 0 0;
+    color: var(--color-text-secondary);
+  }
+  .contact p { color: var(--color-text-secondary); }
+</style>

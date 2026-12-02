@@ -1,0 +1,84 @@
+---
+import type { CollectionEntry } from "astro:content";
+import ProjectCard from "./ProjectCard.astro";
+interface Props {
+  projects: CollectionEntry<"projects">[];
+  filter?: boolean;
+}
+const { projects, filter = false } = Astro.props;
+const areas = [...new Set(projects.map((p) => p.data.area))];
+const count = (a: string) => projects.filter((p) => p.data.area === a).length;
+---
+<div class="project-grid" data-filterable={filter ? "" : undefined}>
+  {filter && (
+    <div class="filters" role="group" aria-label="Filter projects by area">
+      <button type="button" aria-pressed="true" data-filter="all">All <span>{projects.length}</span></button>
+      {areas.map((a) => (
+        <button type="button" aria-pressed="false" data-filter={a}>{a} <span>{count(a)}</span></button>
+      ))}
+    </div>
+  )}
+  <div class="grid">
+    {projects.map((p) => <ProjectCard project={p} />)}
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>(".project-grid[data-filterable]").forEach((root) => {
+    const buttons = root.querySelectorAll<HTMLButtonElement>("[data-filter]");
+    const cards = root.querySelectorAll<HTMLElement>(".grid > [data-area]");
+    buttons.forEach((btn) =>
+      btn.addEventListener("click", () => {
+        const f = btn.dataset.filter;
+        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        cards.forEach((c) => (c.hidden = f !== "all" && c.dataset.area !== f));
+      }),
+    );
+  });
+</script>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    margin-bottom: var(--space-m);
+  }
+  .filters button {
+    font: inherit;
+    font-size: var(--step--1);
+    font-weight: 500;
+    padding: 0.3em 0.9em;
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    background: transparent;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+  }
+  .filters button span {
+    color: var(--color-text-muted);
+    margin-left: 0.2em;
+    font-variant-numeric: tabular-nums;
+  }
+  .filters button:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+  .filters button[aria-pressed="true"] {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-bg);
+  }
+  .filters button[aria-pressed="true"] span {
+    color: inherit;
+    opacity: 0.75;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-m);
+  }
+  .grid > :global([hidden]) {
+    display: none;
+  }
+</style>

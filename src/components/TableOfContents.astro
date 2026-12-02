@@ -1,0 +1,181 @@
+---
+import type { MarkdownHeading } from "astro";
+interface Props {
+  headings: MarkdownHeading[];
+}
+const { headings } = Astro.props;
+---
+{headings.length > 0 && (
+  <>
+    <aside class="toc-rail" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+      <ol class="toc-list" role="list" data-toc>
+        {headings.map((h) => (
+          <li><a href={`#${h.slug}`}>{h.text}</a></li>
+        ))}
+      </ol>
+    </aside>
+
+    <details class="toc-bar">
+      <summary>
+        <span class="toc-bar__label">On this page</span>
+        <span class="toc-bar__current" data-toc-current></span>
+      </summary>
+      <ol class="toc-list" role="list" data-toc>
+        {headings.map((h) => (
+          <li><a href={`#${h.slug}`}>{h.text}</a></li>
+        ))}
+      </ol>
+    </details>
+  </>
+)}
+
+<script>
+  const headings = [...document.querySelectorAll<HTMLElement>(".prose h2[id]")];
+  const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-toc] a")];
+  const current = document.querySelector<HTMLElement>("[data-toc-current]");
+  const bar = document.querySelector<HTMLDetailsElement>(".toc-bar");
+  const header = document.querySelector<HTMLElement>(".site-header");
+
+  // Keep the sticky offsets in sync with the real header height (it wraps on small screens).
+  const setHeaderHeight = () =>
+    document.documentElement.style.setProperty("--header-h", `${header?.offsetHeight ?? 64}px`);
+  setHeaderHeight();
+  window.addEventListener("resize", setHeaderHeight);
+
+  let ticking = false;
+  function update() {
+    ticking = false;
+    const line = (header?.offsetHeight ?? 64) + window.innerHeight * 0.2;
+    let active: HTMLElement | undefined;
+    for (const h of headings) {
+      if (h.getBoundingClientRect().top <= line) active = h;
+      else break;
+    }
+    const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+    if (atBottom && headings.length) active = headings[headings.length - 1];
+
+    for (const a of links) {
+      const on = !!active && a.hash === `#${active.id}`;
+      a.toggleAttribute("aria-current", on);
+      if (on) a.setAttribute("aria-current", "location");
+    }
+    if (current) current.textContent = active?.textContent ?? "";
+  }
+  const onScroll = () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  update();
+
+  // On small screens, close the dropdown after picking a section.
+  bar?.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => (bar.open = false)));
+</script>
+
+<style>
+  .toc-title {
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    margin: 0 0 var(--space-xs);
+  }
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.15rem;
+  }
+  .toc-list a {
+    display: block;
+    padding: 0.3rem 0 0.3rem var(--space-xs);
+    border-left: 2px solid var(--color-border);
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+    line-height: 1.35;
+    text-decoration: none;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .toc-list a:hover {
+    color: var(--color-text);
+  }
+  .toc-list a[aria-current] {
+    color: var(--color-accent);
+    border-left-color: var(--color-accent);
+    font-weight: 600;
+  }
+
+  /* Laptop and up: a sticky column of sections to the right of the article. */
+  .toc-rail {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: calc(var(--header-h, 4rem) + var(--space-l));
+    align-self: start;
+    max-height: calc(100vh - var(--header-h, 4rem) - 2 * var(--space-l));
+    overflow-y: auto;
+  }
+  .toc-bar {
+    display: none;
+  }
+
+  /* Phones and small tablets: no room for a column, so use a sticky bar under the header. */
+  @media (max-width: 56rem) {
+    .toc-rail {
+      display: none;
+    }
+    .toc-bar {
+      display: block;
+      position: sticky;
+      top: var(--header-h, 4rem);
+      z-index: 4;
+      margin: 0 0 var(--space-m);
+      background: color-mix(in oklch, var(--color-bg) 94%, transparent);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      font-size: var(--step--1);
+    }
+    .toc-bar summary {
+      display: flex;
+      gap: var(--space-2xs);
+      align-items: baseline;
+      padding: var(--space-2xs) var(--space-s);
+      cursor: pointer;
+      list-style: none;
+    }
+    .toc-bar summary::-webkit-details-marker {
+      display: none;
+    }
+    .toc-bar summary::after {
+      content: "▾";
+      margin-left: auto;
+      color: var(--color-text-muted);
+    }
+    .toc-bar[open] summary::after {
+      content: "▴";
+    }
+    .toc-bar__label {
+      font-weight: 600;
+      color: var(--color-text-muted);
+      white-space: nowrap;
+    }
+    .toc-bar__current {
+      color: var(--color-accent);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .toc-bar .toc-list {
+      padding: 0 var(--space-s) var(--space-s);
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+  }
+</style>

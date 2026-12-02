@@ -1,0 +1,72 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import Section from "../components/Section.astro";
+import ProjectGrid from "../components/ProjectGrid.astro";
+import ResearchEntry from "../components/ResearchEntry.astro";
+import PostList from "../components/PostList.astro";
+import { SITE } from "../site.config";
+
+const projects = (await getCollection("projects", (p) => p.data.featured)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const research = (await getCollection("research")).sort((a, b) => a.data.order - b.data.order);
+const posts = (await getCollection("writing", (p) => !p.data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+---
+<Base>
+  <section class="hero container">
+    <h1>Hi, I'm Edward.</h1>
+    <p class="lede">
+      {SITE.role} at {SITE.company}, working on the AI agent that builds apps,
+      and on making it <em>verify its own work</em>. Previously at Safe Security, Balbix,
+      and Passfolio, and a security researcher at UC Berkeley.
+    </p>
+    <p class="cta">
+      <a href="/about">About me →</a>
+      <a href={SITE.links.github} target="_blank" rel="noopener">GitHub ↗</a>
+      <a href={SITE.links.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
+    </p>
+  </section>
+
+  {posts.length > 0 && (
+    <Section title="Recent writing" href="/writing" linkLabel="All posts">
+      <PostList posts={posts} />
+    </Section>
+  )}
+
+  <Section title="Selected projects" href="/projects" linkLabel="All projects">
+    <ProjectGrid projects={projects} />
+  </Section>
+
+  <Section title="Research" href="/research" linkLabel="All research">
+    {research.map((r) => <ResearchEntry entry={r} />)}
+  </Section>
+</Base>
+
+<style>
+  .hero {
+    padding-block: var(--space-2xl) var(--space-m);
+  }
+  .lede {
+    max-width: 44ch;
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+  .lede em {
+    font-style: normal;
+    color: var(--color-accent);
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-m);
+    margin-top: var(--space-m);
+  }
+  .cta a {
+    text-decoration: none;
+    font-weight: 500;
+  }
+</style>

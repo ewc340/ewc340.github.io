@@ -1,0 +1,47 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import Section from "../components/Section.astro";
+import ProjectGrid from "../components/ProjectGrid.astro";
+const projects = (await getCollection("projects")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const apps = projects.filter((p) => p.data.group === "apps");
+const research = projects.filter((p) => p.data.group === "research");
+---
+<Base title="Projects" description="Apps, tools, and research projects by Edward Choi.">
+  <section class="container page">
+    <p class="label">Projects</p>
+    <h1>Things I've built</h1>
+    <p class="lede">
+      Software I build for my own use, and earlier research and course projects from
+      UC Berkeley.
+    </p>
+  </section>
+
+  <Section title="Apps & Tools">
+    <ProjectGrid projects={apps} />
+  </Section>
+
+  <Section title="Research" href="/research" linkLabel="Published research">
+    <p class="note">
+      Built with teammates at UC Berkeley: distributed caching, threat-intelligence question
+      answering, smart contracts, and data tools. Each card links to its write-up.
+    </p>
+    <ProjectGrid projects={research} filter />
+  </Section>
+</Base>
+
+<style>
+  .page { padding-top: var(--space-xl); }
+  h1 { font-size: var(--step-4); }
+  .lede {
+    font-size: var(--step-1);
+    color: var(--color-text-secondary);
+    max-width: 56ch;
+    margin-bottom: 0;
+  }
+  .note {
+    color: var(--color-text-secondary);
+    max-width: 60ch;
+    margin: 0 0 var(--space-m);
+  }
+</style>

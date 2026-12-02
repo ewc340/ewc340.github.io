@@ -1,0 +1,192 @@
+@import "@fontsource-variable/literata";
+@import "@fontsource-variable/hanken-grotesk";
+
+/* ---------- Design tokens ---------- */
+:root {
+  /* Palette: cool paper + blue accent. Change the hue (≈250) to retint the whole site. */
+  --paper-50: oklch(98.8% 0.005 250);
+  --paper-100: oklch(97% 0.008 250);
+  --paper-200: oklch(94% 0.012 250);
+  --paper-300: oklch(89% 0.015 250);
+  --ink-500: oklch(52% 0.02 255);
+  --ink-700: oklch(38% 0.025 258);
+  --ink-900: oklch(22% 0.03 260);
+
+  --night-700: oklch(31% 0.02 258);
+  --night-800: oklch(23% 0.02 258);
+  --night-900: oklch(18.5% 0.018 258);
+  --night-cream-100: oklch(93% 0.01 250);
+  --night-cream-300: oklch(78% 0.015 250);
+
+  --blue-300: oklch(84% 0.08 250);
+  --blue-500: oklch(53% 0.17 257);
+  --blue-600: oklch(46% 0.18 260);
+
+  /* Semantic colors (light) */
+  --color-bg: var(--paper-100);
+  --color-bg-subtle: var(--paper-50);
+  --color-surface: var(--paper-200);
+  --color-border: var(--paper-300);
+  --color-text: var(--ink-900);
+  --color-text-secondary: var(--ink-700);
+  --color-text-muted: var(--ink-500);
+  --color-accent: var(--blue-500);
+  --color-accent-hover: var(--blue-600);
+  --color-selection: var(--blue-300);
+  --color-tag-bg: var(--paper-200);
+
+  /* Type */
+  --font-display: "Literata Variable", Georgia, "Times New Roman", serif;
+  --font-body: "Hanken Grotesk Variable", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, monospace;
+
+  --step--1: clamp(0.83rem, 0.8rem + 0.15vw, 0.9rem);
+  --step-0: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --step-1: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  --step-2: clamp(1.56rem, 1.4rem + 0.8vw, 2rem);
+  --step-3: clamp(1.95rem, 1.7rem + 1.25vw, 2.75rem);
+  --step-4: clamp(2.44rem, 2rem + 2vw, 3.75rem);
+
+  --leading-tight: 1.08;
+  --leading-snug: 1.28;
+  --leading-normal: 1.6;
+  --tracking-tight: -0.02em;
+  --tracking-label: 0.06em;
+
+  /* Space & layout */
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-s: 1rem;
+  --space-m: 1.5rem;
+  --space-l: 2.5rem;
+  --space-xl: 4rem;
+  --space-2xl: 6rem;
+
+  --container: 72rem;
+  --container-narrow: 46rem;
+  --measure: 68ch;
+  --radius-s: 0.25rem;
+  --radius: 0.5rem;
+  --radius-l: 1rem;
+
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --color-bg: var(--night-900);
+  --color-bg-subtle: var(--night-800);
+  --color-surface: var(--night-800);
+  --color-border: var(--night-700);
+  --color-text: var(--night-cream-100);
+  --color-text-secondary: var(--night-cream-300);
+  --color-text-muted: oklch(66% 0.015 250);
+  --color-accent: oklch(74% 0.13 248);
+  --color-accent-hover: oklch(82% 0.11 245);
+  --color-selection: oklch(40% 0.1 255);
+  --color-tag-bg: var(--night-700);
+  color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: var(--leading-normal);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s, color 0.2s;
+}
+::selection {
+  background: var(--color-selection);
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+  margin: 0 0 var(--space-s);
+  text-wrap: balance;
+}
+h1 {
+  font-size: var(--step-4);
+  line-height: var(--leading-tight);
+}
+h2 {
+  font-size: var(--step-2);
+}
+h3 {
+  font-size: var(--step-1);
+}
+p {
+  margin: 0 0 var(--space-s);
+  text-wrap: pretty;
+}
+a {
+  color: var(--color-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+a:hover {
+  color: var(--color-accent-hover);
+}
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-s);
+}
+code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--color-tag-bg);
+  padding: 0.1em 0.35em;
+  border-radius: var(--radius-s);
+}
+
+/* ---------- Utilities ---------- */
+.container {
+  width: min(100% - 2 * var(--space-m), var(--container));
+  margin-inline: auto;
+}
+.container--narrow {
+  max-width: var(--container-narrow);
+}
+.label {
+  font-size: var(--step--1);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+.muted {
+  color: var(--color-text-muted);
+}
+.prose {
+  max-width: var(--measure);
+}
+.prose h2 {
+  margin-top: var(--space-l);
+}
+.skip-link {
+  position: absolute;
+  left: -999px;
+}
+.skip-link:focus {
+  left: var(--space-s);
+  top: var(--space-s);
+  background: var(--color-surface);
+  padding: var(--space-2xs) var(--space-s);
+  z-index: 10;
+}

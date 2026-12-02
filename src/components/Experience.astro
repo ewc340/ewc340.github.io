@@ -1,0 +1,131 @@
+---
+import { EXPERIENCE } from "../data/experience";
+interface Props {
+  detailed?: boolean;
+}
+const { detailed = false } = Astro.props;
+---
+<ol class="timeline" role="list">
+  {EXPERIENCE.map((job) => (
+    <li class="job">
+      <div class="when">
+        {job.roles[0].end === "Present" ? <span class="now">Now</span> : null}
+        <span>{job.roles[job.roles.length - 1].start} – {job.roles[0].end}</span>
+      </div>
+      <div class="what">
+        <h3>
+          {job.company}
+          {job.note && <span class="note">{job.note}</span>}
+        </h3>
+        <ul class="roles" role="list">
+          {job.roles.map((r) => (
+            <li>
+              {r.title}
+              {job.roles.length > 1 && <span class="muted"> · {r.start} – {r.end}</span>}
+            </li>
+          ))}
+        </ul>
+        {detailed ? (
+          <>
+            <ul class="highlights">{job.highlights.map((h) => <li>{h}</li>)}</ul>
+            <p class="stack">{job.stack.join(" · ")}</p>
+          </>
+        ) : (
+          <p class="one-liner">{job.highlights[0]}</p>
+        )}
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .job {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr;
+    gap: var(--space-m);
+    padding-block: var(--space-m);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .job:first-child {
+    padding-top: var(--space-2xs);
+  }
+  @media (max-width: 40rem) {
+    .job {
+      grid-template-columns: 1fr;
+      gap: var(--space-2xs);
+    }
+  }
+  .when {
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3xs);
+    padding-top: 0.3em;
+  }
+  .now {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-accent);
+    background: color-mix(in oklch, var(--color-accent) 12%, transparent);
+    padding: 0.1em 0.55em;
+    border-radius: 999px;
+  }
+  h3 {
+    font-size: var(--step-1);
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5em;
+  }
+  .note {
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+  .roles {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-3xs) 0 var(--space-2xs);
+    color: var(--color-text-secondary);
+    font-weight: 500;
+  }
+  .roles .muted {
+    font-weight: 400;
+    font-size: var(--step--1);
+  }
+  .one-liner,
+  .highlights li {
+    color: var(--color-text-secondary);
+    font-size: var(--step--1);
+    line-height: 1.55;
+    max-width: 70ch;
+  }
+  .one-liner {
+    margin: 0;
+  }
+  .highlights {
+    padding-left: 1.1em;
+    margin: 0 0 var(--space-xs);
+  }
+  .highlights li {
+    margin-bottom: var(--space-3xs);
+  }
+  .stack {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    margin: 0;
+  }
+</style>

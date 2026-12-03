@@ -18,9 +18,7 @@ Astro static site with a blue theme and light/dark mode.
 
 ## Deploy
 
-Hosted on GitHub Pages at https://ewc340.github.io. Every push to `main` builds and deploys
-the site through `.github/workflows/deploy.yml`.
-
-To move to edwardchoi.me (registered at GoDaddy): add GitHub Pages' A records for `@` and a
-`www` CNAME to `ewc340.github.io` in GoDaddy DNS, set the custom domain in the repo's Pages
-settings, and change `site` in `astro.config.mjs`. ewc340.github.io then redirects there.
+Hosted on GitHub Pages at https://edwardchoi.me (ewc340.github.io redirects there). Every
+push to `main` builds and deploys the site through `.github/workflows/deploy.yml`. The domain
+is registered at GoDaddy, whose DNS has GitHub Pages' four A records for `@` and a `www`
+CNAME to `ewc340.github.io`; `public/CNAME` holds the domain name.

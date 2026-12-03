@@ -3,21 +3,6 @@ import Base from "../layouts/Base.astro";
 import Experience from "../components/Experience.astro";
 import { EDUCATION, SKILLS } from "../data/experience";
 import { SITE } from "../site.config";
-
-const directions = [
-  {
-    title: "Next up",
-    body: "I want to build the systems agents run on: the runtime, the infrastructure, the backend. That's the layer I find most interesting, more than the prompt or the chat window on top.",
-  },
-  {
-    title: "Also on my mind",
-    body: "Making agents trustworthy. That means testing them, seeing what they actually do in production, and keeping them safe.",
-  },
-  {
-    title: "Someday",
-    body: "Going deeper into how models are served: GPUs, performance, and scheduling, if that turns out to be the most interesting problem.",
-  },
-];
 ---
 <Base title="About">
   <section class="container container--narrow page">
@@ -25,34 +10,21 @@ const directions = [
     <h1>About me</h1>
     <div class="prose intro">
       <p>
-        I'm a {SITE.role.toLowerCase()} at {SITE.company}, where I work on the AI agent that
-        builds apps from a description. Lately I've been teaching it to check its own work.
-        After it changes an app, it opens the app in a real browser, clicks around, and
-        makes sure the change actually works. If it doesn't, the agent fixes its own edit
-        and tries again.
+        I'm a {SITE.role.toLowerCase()} at {SITE.company}, working on the AI agent that builds
+        apps. Lately most of my time has gone into getting the agent to test its own changes
+        in a browser and fix them when something breaks.
       </p>
       <p>
-        Most of my career has been the plumbing behind products. At Passfolio, I worked on the
-        backend of an investing app. At Balbix, which was later acquired by Safe Security, I
-        built data pipelines, an AI security assistant, and a platform for running agent
-        workflows. Back at UC Berkeley, I also did security research.
+        Before Bubble, I spent about four years at Balbix (later acquired by Safe Security),
+        working on data pipelines, an AI security assistant, and an internal workflow platform.
+        Before that, I worked at Passfolio while I was in school at UC Berkeley, where I also
+        did security research.
       </p>
       <p>
-        What I care about is pretty simple. Getting a model to do something impressive once
-        is easy. Getting it to do the right thing every day, for real people, without falling
-        over or costing a fortune, is the hard part. That's the part I enjoy.
+        I'm most interested in the backend and infrastructure side of AI products, and in
+        getting agents to work reliably in production.
       </p>
     </div>
-
-    <h2>What's next</h2>
-    <dl class="directions">
-      {directions.map((d) => (
-        <div>
-          <dt>{d.title}</dt>
-          <dd>{d.body}</dd>
-        </div>
-      ))}
-    </dl>
   </section>
 
   <section class="container container--narrow" id="experience">
@@ -105,22 +77,6 @@ const directions = [
   .intro p {
     font-size: var(--step-1);
     line-height: 1.55;
-    color: var(--color-text-secondary);
-  }
-  .directions {
-    display: grid;
-    gap: var(--space-s);
-    margin: 0;
-  }
-  .directions div {
-    border-left: 2px solid var(--color-accent);
-    padding-left: var(--space-s);
-  }
-  .directions dt {
-    font-weight: 600;
-  }
-  .directions dd {
-    margin: var(--space-3xs) 0 0;
     color: var(--color-text-secondary);
   }
   .split {
